@@ -170,7 +170,7 @@ const WEAPONS=[
   "kind": "gloves",
   "hidden": true,
   "desc": "Rapid punches hit nearby enemies.",
-  "detail": "Automatically punches every nearby enemy for 60 damage, 2.5 times per second.",
+  "detail": "Automatically punches nearby enemies for 60 damage, 2.5 times per second. Every 50th punch is a wall-breaking serious punch.",
   "damage": 60,
   "rate": 0.4,
   "speed": 0,
