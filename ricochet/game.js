@@ -176,7 +176,7 @@ const WEAPONS=[
   "speed": 0,
   "bounce": 0,
   "count": 1,
-  "range": 276,
+  "range": 1000,
   "color": "#ff8e71",
   "glyph": "✊"
  }
