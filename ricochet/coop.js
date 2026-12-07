@@ -4,7 +4,7 @@ function team(){return [primaryPlayer||player,playerCount===2?player2:null].filt
 function livingTeam(){return team().filter(p=>p.hp>0)}
 function withActor(actor,fn){const previous=player;player=actor;try{return fn()}finally{player=previous}}
 function nearestPlayer(origin){return livingTeam().sort((a,b)=>dist(a,origin)-dist(b,origin))[0]||primaryPlayer||player}
-function initCoop(){primaryPlayer=player;player.tag='P1';player.sidekickCount=0;player.wingTypes=[];player.angle=0;player.weapon=0;player2={...player,tag:'P2',weapon:0,revive:0,wingTypes:[]};}
+function initCoop(){primaryPlayer=player;player.tag='P1';player.sidekickCount=playerCount===1?1:0;player.wingTypes=playerCount===1?[7]:[];if(playerCount===1)modules.add(7);player.angle=0;player.weapon=0;player2={...player,tag:'P2',weapon:0,revive:0,sidekickCount:0,wingTypes:[]};}
 function regroupTeam(){if(playerCount!==2||!player2)return;const lead=primaryPlayer||player;const pos=pick(floor.filter(p=>dist(p,lead)>25&&dist(p,lead)<100&&!blocked(p.x,p.y,10)))||{x:lead.x+30,y:lead.y};player2.x=pos.x;player2.y=pos.y;player2.hp=Math.max(50,player2.hp);player2.invuln=2.5;player2.cd=0;player2.vx=player2.vy=0;player2.revive=0;}
 function autoTarget(actor){return enemies.filter(e=>e.hp>0&&!cloaked(e)&&dist(actor,e)<650&&lineClear(actor,e)).sort((a,b)=>dist(actor,a)-dist(actor,b))[0]}
 function fireActor(actor,index){if(actor.hp<=0||actor.cd>0)return;const w=WEAPONS[index],target=weaponTarget(actor,w);if(!target&&!['mines','spike'].includes(w.kind))return;actor.angle=target?Math.atan2(target.y-actor.y,target.x-actor.x):actor.angle;actor.cd=w.rate/(w.kind==='laser'?1:powers[0]>0?1.4:1);fireWeapon(actor,target,w,1);soundtrack.fx('shot',{weapon:index,volume:index===2?.25:.5});}
