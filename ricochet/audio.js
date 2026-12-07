@@ -51,9 +51,10 @@ class RicochetAudio {
  const spacing={ricochet:.045,enemy:.08,hit:.065,explosion:.09}[kind]||0;if(t-(this.lastFX[kind]??-10)<spacing)return;this.lastFX[kind]=t;
  const v=(o)=>this.voice({at:t,pan,...o,gain:(o.gain??.1)*volume});
  if(kind==='shot'){
- const body=[180,86,290,64,390,55,250,760,105,44,74,310][weapon],duration=[.16,.34,.075,.65,.23,.65,.23,.38,.44,.75,.25,.24][weapon];
+ const body=[180,86,290,64,390,55,250,760,105,44,74,310,105][weapon],duration=[.16,.34,.075,.65,.23,.65,.23,.38,.44,.75,.25,.24,.12][weapon];
  v({freq:body*2.3,end:body*.6,dur:duration,type:weapon===7?'sine':'triangle',gain:weapon===2?.09:.22});
  v({noise:true,dur:weapon===1?.19:.035,gain:weapon===1?.32:.075,filter:weapon===7?8500:3500});
+ if(weapon===12)v({noise:true,dur:.05,gain:.16,filter:900});
  if([1,3,5,9].includes(weapon))v({freq:80,end:28,dur:.33,gain:.29});
  if([0,2,4,6,7].includes(weapon))v({freq:body*4,end:body*.9,dur:.10,type:'sine',gain:.055});
  if(weapon===3)v({noise:true,dur:.48,filter:1800,gain:.16,reverb:.35});
