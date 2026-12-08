@@ -16,7 +16,7 @@ function generate(){
  for(let y=0;y<=ROWS;y++)for(let x=0;x<COLS;x++)if(horizontal[y][x])wallSegments.push({x1:x*TILE,y1:y*TILE,x2:(x+1)*TILE,y2:y*TILE});
 }
 function blocked(x,y,r){
- const reach=r+WALL_HALF;if(stagePhase==='boss')return x<reach||y<reach||x>COLS*TILE-reach||y>ROWS*TILE-reach; if(x<reach||y<reach||x>COLS*TILE-reach||y>ROWS*TILE-reach)return true;
+ const reach=r+WALL_HALF;if(stagePhase==='boss')return false; if(x<reach||y<reach||x>COLS*TILE-reach||y>ROWS*TILE-reach)return true;
  for(let yy=Math.max(0,Math.floor((y-reach)/TILE));yy<=Math.min(ROWS-1,Math.floor((y+reach)/TILE));yy++)for(let xx=Math.max(0,Math.ceil((x-reach)/TILE));xx<=Math.min(COLS,Math.floor((x+reach)/TILE));xx++)if(vertical[yy][xx]){const dy=Math.max(yy*TILE-y,0,y-(yy+1)*TILE);if((x-xx*TILE)**2+dy*dy<=reach*reach)return true;}
  for(let yy=Math.max(0,Math.ceil((y-reach)/TILE));yy<=Math.min(ROWS,Math.floor((y+reach)/TILE));yy++)for(let xx=Math.max(0,Math.floor((x-reach)/TILE));xx<=Math.min(COLS-1,Math.floor((x+reach)/TILE));xx++)if(horizontal[yy][xx]){const dx=Math.max(xx*TILE-x,0,x-(xx+1)*TILE);if((y-yy*TILE)**2+dx*dx<=reach*reach)return true;}
  return false;
