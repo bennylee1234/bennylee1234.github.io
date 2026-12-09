@@ -1,0 +1,35 @@
+name: Publish Snake Shake
+on:
+  push:
+    branches: [main]
+    paths:
+      - "snake-shake-source/**"
+      - ".github/workflows/snake-shake-pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: snake-shake-source/package-lock.json
+      - run: npm ci --prefix snake-shake-source
+      - run: npm run build --prefix snake-shake-source
+      - name: Copy build into the GitHub Pages site
+        run: |
+          rm -rf snake-shake
+          mkdir -p snake-shake
+          cp -R snake-shake-source/dist/. snake-shake/
+      - name: Commit published game files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snake-shake/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish Snake Shake game"
+          git push
