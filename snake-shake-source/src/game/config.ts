@@ -5,6 +5,6 @@ export type UpgradeKind = 'boost'|'shield'|'magnet'|'giant'|'clone'|'phase'|'ele
 export interface Powerup { x:number; y:number; kind:UpgradeKind; bornAt:number; sprite:Phaser.GameObjects.Arc; label:Phaser.GameObjects.Text; icon:Phaser.GameObjects.Text; }
 export interface Snake {
  id:number; name:string; color:number; human:0|1|2; alive:boolean; score:number; size:number; angle:number; desiredAngle:number;
- points:{x:number;y:number}[]; head:Phaser.GameObjects.Arc; avatar:Phaser.GameObjects.Image; avatarIndex:number; body:Phaser.GameObjects.Arc[]; personality:number; thinkAt:number; target:{x:number;y:number}; boostUntil:number; shieldUntil:number; magnetUntil:number; cloneUntil:number; cloneParts:Phaser.GameObjects.Arc[]; wallTurnUntil:number; lastMineAt:number; held?:UpgradeKind; active:Partial<Record<UpgradeKind,number>>; keys?:Record<string,Phaser.Input.Keyboard.Key>;
+ points:{x:number;y:number}[]; head:Phaser.GameObjects.Arc; avatar:Phaser.GameObjects.Image; avatarIndex:number; body:Phaser.GameObjects.Arc[]; personality:number; thinkAt:number; target:{x:number;y:number}; boostUntil:number; shieldUntil:number; magnetUntil:number; cloneUntil:number; cloneParts:Phaser.GameObjects.Arc[]; wallTurnUntil:number; lastMineAt:number; dashOn:boolean; dashEnergy:number; active:Partial<Record<UpgradeKind,number>>; keys?:Record<string,Phaser.Input.Keyboard.Key>;
 }
 
