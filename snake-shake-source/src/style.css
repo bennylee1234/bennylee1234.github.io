@@ -18,3 +18,5 @@
 
 .respawn-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.respawn-card{width:min(240px,42vw);padding:18px 14px;border:1px solid #75e8d0;border-radius:18px;background:#081b2de8;box-shadow:0 0 34px #4ce5cc66,0 18px 50px #0009;text-align:center;color:#effffb;animation:respawn-pulse 1s ease-in-out infinite alternate}.respawn-card span,.respawn-card small{display:block;font:700 11px 'DM Mono',monospace;letter-spacing:1px}.respawn-card strong{display:block;font:900 clamp(54px,12vw,92px) Outfit;line-height:1;color:#70ffd1;text-shadow:0 0 28px #42eecb}.respawn-card small{color:#a9daca;letter-spacing:0}.two-player .respawn-status{justify-content:stretch}.two-player .respawn-card{position:absolute;left:calc(25% - min(120px,21vw));width:min(240px,42vw)}.two-player .respawn-card.p2{left:calc(75% - min(120px,21vw))}@keyframes respawn-pulse{to{border-color:#d0fff3;box-shadow:0 0 48px #4ce5cc99,0 18px 50px #0009}}@media(max-width:600px){.two-player .respawn-card{padding:12px 5px}.two-player .respawn-card span,.two-player .respawn-card small{font-size:8px}}
 
+.hud.two-player .leaderboard{display:none}
+
