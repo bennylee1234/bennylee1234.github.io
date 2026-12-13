@@ -23,6 +23,16 @@ export function chooseAI(s: Snake, snakes: Snake[], foods: { x: number; y: numbe
     if (value > foodValue) { foodValue = value; foodAngle = direction; }
   }
 
+  // Most rivals are too far away to influence any turn scored below.
+  const nearby = snakes.filter(other => {
+    if (!other.alive) return false;
+    for (let k = 0; k < other.points.length; k += 4) {
+      const p = other.points[k];
+      if (Math.abs(p.x - h.x) < 440 && Math.abs(p.y - h.y) < 440) return true;
+    }
+    return false;
+  });
+
   let bestAngle = s.angle, bestScore = -Infinity;
   for (let j = -5; j <= 5; j++) {
     const candidate = s.angle + j * .24;
@@ -32,12 +42,11 @@ export function chooseAI(s: Snake, snakes: Snake[], foods: { x: number; y: numbe
       const x = h.x + dx * distance, y = h.y + dy * distance;
       const wall = Math.min(x, y, WORLD.width - x, WORLD.height - y);
       if (wall < 75) score -= (75 - wall) * (distance < 130 ? 9 : 5);
-      for (const other of snakes) {
-        if (!other.alive) continue;
+      for (const other of nearby) {
         const oh = other.points[0];
-        if (Math.abs(oh.x - x) > 125 || Math.abs(oh.y - y) > 125) continue;
         for (let k = other === s ? 10 : 2; k < other.points.length; k += 4) {
           const p = other.points[k];
+          if (Math.abs(p.x - x) > 42 || Math.abs(p.y - y) > 42) continue;
           const d = Math.hypot(p.x - x, p.y - y);
           if (d < 42) score -= (42 - d) * (cautious ? 5 : 3);
         }
