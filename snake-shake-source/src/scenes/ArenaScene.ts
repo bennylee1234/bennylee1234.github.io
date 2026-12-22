@@ -11,6 +11,11 @@ const UPGRADE_ICON:Record<UpgradeKind,string>={boost:'⚡',shield:'◆',magnet:'
 const UPGRADE_HELP:Record<UpgradeKind,string>={boost:'Move faster',shield:'Survive one hit',magnet:'Pull in food',giant:'Grow huge and earn double',clone:'A twin collects food',phase:'Pass through rivals',electric:'Zap nearby rivals',mine:'Drop explosive traps',spike:'Strike rival snakes',freeze:'Slow nearby rivals',pulse:'Send out repeated knockout waves',vortex:'Slow and draw rivals toward you',jackpot:'Triple food points and growth',warp:'Blink forward repeatedly',bloom:'Grow a trail of bonus food'};
 const POWER_DURATION=5000;
 const MAX_FOOD=520;
+const MUSIC_ROOTS=[45,41,48,43];
+const BASS_STEPS=[0,3,6,8,11,14];
+const ARP_NOTES=[12,19,15,22,12,19,24,22,15,19,12,22,24,19,15,22];
+const LEAD_NOTES=[24,22,19,15,19,22,27,24];
+const musicFreq=(midi:number)=>440*Math.pow(2,(midi-69)/12);
 type Mine={x:number;y:number;owner:number;expires:number;sprite:Phaser.GameObjects.Arc};
 type Bounds={minX:number;maxX:number;minY:number;maxY:number};
 
@@ -66,7 +71,35 @@ export class ArenaScene extends Phaser.Scene {
  private synth(freq:number,end:number,duration:number,volume:number,wave:OscillatorType,destination:AudioNode,at=this.audio!.currentTime){const c=this.audio!,osc=c.createOscillator(),g=c.createGain();osc.type=wave;osc.frequency.setValueAtTime(Math.max(25,freq),at);osc.frequency.exponentialRampToValueAtTime(Math.max(25,end),at+duration);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),at+.012);g.gain.exponentialRampToValueAtTime(.0001,at+duration);osc.connect(g);g.connect(destination);osc.onended=()=>{osc.disconnect();g.disconnect();};osc.start(at);osc.stop(at+duration+.02);}
  private noise(duration:number,volume:number,at=this.audio!.currentTime,destination:AudioNode=this.fxGain!){if(!this.audio||!this.noiseBuffer)return;const c=this.audio,src=c.createBufferSource(),filter=c.createBiquadFilter(),g=c.createGain();src.buffer=this.noiseBuffer;filter.type='highpass';filter.frequency.value=900;g.gain.setValueAtTime(Math.max(.0001,volume),at);g.gain.exponentialRampToValueAtTime(.0001,at+duration);src.connect(filter);filter.connect(g);g.connect(destination);src.onended=()=>{src.disconnect();filter.disconnect();g.disconnect();};src.start(at);src.stop(at+Math.min(duration,.48));}
  private playCue(kind:string){if(!this.audio||this.muted)return;const t=this.audio.currentTime,out=this.fxGain!;if(kind==='impact'){this.synth(145,36,.42,.35,'sawtooth',out,t);this.synth(65,28,.5,.32,'sine',out,t);this.noise(.32,.25,t);return;}if(kind==='pulse'||kind==='warp'){this.synth(kind==='pulse'?620:230,kind==='pulse'?95:1200,.36,.24,'sawtooth',out,t);this.synth(90,38,.42,.2,'sine',out,t);this.noise(.2,.14,t);return;}if(kind==='bloom'){this.synth(540,920,.18,.13,'triangle',out,t);this.synth(810,1210,.22,.08,'sine',out,t+.04);return;}if(kind==='power'){this.synth(420,980,.3,.22,'triangle',out,t);this.synth(630,1260,.35,.14,'sine',out,t+.04);this.noise(.12,.08,t);return;}if(kind==='eat'){this.synth(750,1120,.1,.09,'sine',out,t);return;}this.synth(220,140,.2,.1,'triangle',out,t);}
- private audioTick(time:number){if(!this.audio||this.muted||time-this.lastBeat<220)return;this.lastBeat=time;const step=Math.floor(time/220),t=this.audio.currentTime,out=this.musicGain!,roots=[45,41,48,43],root=roots[Math.floor(step/16)%4],freq=(m:number)=>440*Math.pow(2,(m-69)/12);if(step%4===0){this.synth(95,38,.32,.17,'sine',out,t);this.noise(.12,.045,t,out);}if(step%8===4){this.noise(.2,.07,t,out);this.synth(180,85,.12,.05,'triangle',out,t);}if(step%2===1)this.noise(.06,.018,t,out);if(step%4===2)this.synth(freq(root-12),freq(root-12),.18,.08,'triangle',out,t);if(step%8===0){for(const n of [root,root+7,root+12])this.synth(freq(n),freq(n),1.5,.035,'sine',out,t);}if(time>=this.powerMusicUntil&&step%4===3)this.synth(freq(root+12+[0,3,7,10][Math.floor(step/4)%4]),freq(root+12),.18,.035,'triangle',out,t);}
+ private audioTick(time:number){
+  if(!this.audio||this.muted)return;
+  const step=Math.floor(time/220);
+  if(step===this.lastBeat)return;
+  this.lastBeat=step;
+  const beat=step%16,bar=Math.floor(step/16),root=MUSIC_ROOTS[bar%MUSIC_ROOTS.length];
+  const t=this.audio.currentTime,out=this.musicGain!;
+  const bestHuman=this.snakes.reduce((best,s)=>s.human&&s.alive?Math.max(best,s.score):best,0);
+  const intensity=Math.min(3,2+Math.floor(bestHuman/250));
+  const featured=time<this.powerMusicUntil;
+
+  // A fixed sixteen-step rhythm keeps the score synchronized during long matches.
+  if(beat%4===0){this.synth(110,38,.32,.22,'sine',out,t);this.synth(72,29,.3,.11,'triangle',out,t);}
+  if(beat%4===2){this.noise(.16,.085,t,out);this.synth(205,94,.16,.075,'triangle',out,t);}
+  if(beat%2===1||intensity>=2){this.noise(.048,beat%2?.022:.013,t,out);}
+
+  if(BASS_STEPS.includes(beat)){
+   const note=root-12+(beat===6||beat===14?7:0);
+   this.synth(musicFreq(note),musicFreq(note)*.88,.29,.13,'sawtooth',out,t);
+   this.synth(musicFreq(note-12),musicFreq(note-12),.35,.1,'sine',out,t);
+  }
+  if(beat===0||beat===8){for(const interval of [0,3,7,12])this.synth(musicFreq(root+interval),musicFreq(root+interval),1.75,.028,'sine',out,t);}
+  if(!featured&&intensity>=2&&beat%2===0){const note=root+ARP_NOTES[beat];this.synth(musicFreq(note),musicFreq(note)*1.006,.19,.045,'triangle',out,t);}
+  if(!featured&&intensity>=3&&[0,4,7,10,14].includes(beat)){
+   const note=root+LEAD_NOTES[(bar*3+beat)%LEAD_NOTES.length];
+   this.synth(musicFreq(note),musicFreq(note)*.97,.34,.055,'sawtooth',out,t);
+  }
+  if(beat===15&&bar%4===3)this.synth(290,920,.22,.045,'sawtooth',out,t);
+ }
  private snakeRadius(s:Snake){return 9+Math.min(7,(s.size-30)/22)+(this.now<(s.active.giant||0)?5:0);}
  private redrawSnake(s:Snake){const radius=this.snakeRadius(s),giant=this.now<(s.active.giant||0),stride=radius>13?3:2,want=Math.ceil(s.size/stride),resized=s.renderSize!==s.size||s.renderGiant!==giant;while(s.body.length<want)s.body.push(this.add.circle(0,0,radius,s.color).setAlpha(.84));while(s.body.length>want)s.body.pop()!.destroy();for(let i=0;i<s.body.length;i++){const p=s.points[Math.min((i+1)*stride,s.points.length-1)];s.body[i].setPosition(p.x,p.y);if(resized){const taper=1-.25*i/Math.max(1,s.body.length-1);s.body[i].setRadius(Math.max(5,radius*taper));}}s.renderSize=s.size;s.renderGiant=giant;s.head.setPosition(s.points[0].x,s.points[0].y);const p=s.points[0],blink=(this.now+s.id*379)%3300<125,key=`avatar-${s.avatarIndex}${blink?'-blink':''}`;if(s.avatar.texture.key!==key)s.avatar.setTexture(key);s.avatar.setPosition(p.x,p.y+Math.sin(this.now/160+s.id)*1.5);s.avatar.setRotation(s.angle);s.avatar.setScale((.4+(radius-9)*.022)*(1+Math.sin(this.now/220+s.id)*.025));}
  private eliminate(s:Snake){if(!s.alive)return;s.alive=false;s.head.setVisible(false);s.avatar.setVisible(false);s.body.forEach(b=>b.setVisible(false));s.cloneParts.forEach(c=>c.destroy());s.cloneParts=[];for(let i=8;i<s.points.length;i+=4)this.spawnFood(s.points[i].x,s.points[i].y,1);this.respawns.push({id:s.id,at:this.now+(s.human?3000:2400+Math.random()*1600)});this.playCue('impact');if(s.human)this.updateRespawnHud();else this.flash(`${s.name} was shaken out`);}
