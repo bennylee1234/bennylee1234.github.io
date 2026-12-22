@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#070b18" />
     <title>Planet Fighter</title>
     <script type="module">
-      const files = [0, 1, 2, 3].map(n => `/planet-fighter/assets/mass-speed-${n}.txt`);
+      const files = [0, 1, 2, 3].map(n => `/planet-fighter/assets/nova-holes-${n}.txt`);
       try {
         const parts = await Promise.all(files.map(async path => {
           const response = await fetch(path);
